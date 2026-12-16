@@ -1,13 +1,26 @@
 # Build settings for Windows 7, cross-compiled from Linux.
 # The resulting .exe also runs on Windows 8, 10 and 11.
 #
-#   64-bit: cargo +nightly build -Zbuild-std --target x86_64-win7-windows-gnu --release
-#   32-bit: cargo +nightly build -Zbuild-std --target i686-win7-windows-gnu --release
+#   64-bit: cargo +nightly win7-64
+#   32-bit: cargo +nightly win7-32
+#
+# Both are aliases, defined below. Run them from the root of the repository.
 #
 # Both builds read the 64-bit view of the registry, so both capture it whole
 # on any Windows. The 64-bit one is the one to use on 64-bit Windows: it has
 # no 2 GB memory limit for large registries. The 32-bit one is for 32-bit
 # Windows.
+#
+# The 32-bit build uses its own copy of the target, i686-win7-windows-gnu.json
+# in this folder: the built-in one keeps thread-local data with the native TLS
+# of the .exe, which Windows 7 32-bit resolves wrongly, and the GUI crashes at
+# start. The copy sets has-thread-local to false, so Rust uses TlsAlloc
+# instead. It keeps the name of the built-in target, so the settings below for
+# i686-win7-windows-gnu still apply.
+
+[alias]
+win7-64 = "build -Zbuild-std --target x86_64-win7-windows-gnu --release"
+win7-32 = "build -Zbuild-std -Zjson-target-spec --target .cargo/i686-win7-windows-gnu.json --release"
 
 # Rustshot only runs on Windows: every build is for Windows, also the ones
 # for checking the code (cargo build, cargo clippy, rust-analyzer).

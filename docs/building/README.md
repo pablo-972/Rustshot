@@ -44,23 +44,56 @@ rustup toolchain install nightly --component rust-src
 The Windows 7 builds are the ones released. Rust has no ready-made standard
 library for them, so it is built from source with `-Zbuild-std`.
 
+Both builds have an alias in `.cargo/config.toml`. Run them from the root of
+the repository.
+
 **64-bit**
 
 ```bash
-cargo +nightly build -Zbuild-std --target x86_64-win7-windows-gnu --release
+cargo +nightly win7-64
 ```
 
 **32-bit**
 
 ```bash
-cargo +nightly build -Zbuild-std --target i686-win7-windows-gnu --release
+cargo +nightly win7-32
 ```
+
+The 32-bit build uses its own copy of the target, in `.cargo/`. See
+[32-bit Target](#32-bit-target).
 
 The `.exe` is written to:
 
 ```text
 target/<target>/release/Rustshot.exe
 ```
+
+
+## 32-bit Target
+
+`.cargo/i686-win7-windows-gnu.json` is the built-in `i686-win7-windows-gnu`
+target with one change: `has-thread-local` is `false`.
+
+With the built-in target, Rust keeps thread-local data in the native TLS of
+the `.exe`. On Windows 7 32-bit that data comes back invalid, and the
+graphical interface crashes at start with `c0000005`, when FLTK asks for the
+current thread. The command line is not affected.
+
+With `has-thread-local` set to `false`, Rust uses `TlsAlloc` and
+`TlsGetValue` instead, which work on every Windows.
+
+The file has the same name as the built-in target, so the settings of
+`.cargo/config.toml` for `i686-win7-windows-gnu` still apply, and the `.exe`
+is still written to `target/i686-win7-windows-gnu/release/`.
+
+If a new nightly changes the format of target files, regenerate it from the
+built-in target and set `has-thread-local` to `false` again:
+
+```bash
+rustc +nightly -Z unstable-options --print target-spec-json --target i686-win7-windows-gnu
+```
+
+Remove the `is-builtin` line from the output.
 
 
 ## Daily Work
@@ -99,6 +132,7 @@ The first run builds FLTK for the default target and takes a few minutes.
 | Setting | Purpose |
 | --- | --- |
 | `[build] target` | Windows as the default target |
+| `[alias]` | `win7-64` and `win7-32`, the release builds |
 | `runner = "wine"` | Runs the tests and `cargo run` with Wine |
 | `crt-static`, `-static` | Puts the C runtime and MinGW libraries inside the `.exe` |
 | `--large-address-aware` | Lets the 32-bit `.exe` use 4 GB on 64-bit Windows |

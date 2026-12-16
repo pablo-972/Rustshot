@@ -95,7 +95,7 @@ Download the `.exe` that matches your Windows from the releases page:
 | File | Windows |
 | --- | --- |
 | `Rustshot.exe` | 64-bit Windows 7, 8, 10 and 11 |
-| `Rustshot32.exe` | 32-bit Windows 7, 8, 10 and 11 |
+| `Rustshot32.exe` | 32-bit Windows 7 |
 
 Run it as administrator to read as much of the registry as possible.
 

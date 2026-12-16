@@ -51,6 +51,20 @@ instead of downloading it avoids the warning.
 
 ## Graphical Interface
 
+### The 32-bit .exe stops working at start
+
+Common symptoms:
+
+- `Rustshot32.exe` shows *stopped working* when opened with a double click.
+- The exception code is `c0000005`.
+- The command line works.
+
+The `.exe` was built with the built-in `i686-win7-windows-gnu` target, whose
+native thread-local storage fails on Windows 7 32-bit. Build it with the
+target file of the repository instead, as described in
+[Building](../building/README.md#32-bit-target).
+
+
 ### The title bar stays light in dark mode
 
 The dark title bar needs Windows 10 version 1809 or later. On older versions,
